@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Expense Reimbursement Generator</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app-shell">
+    <section class="hero">
+      <p class="eyebrow">One-time generator</p>
+      <h1>Expense Reimbursement Generator</h1>
+      <p class="intro">
+        Enter receipts, let the app sort by date and guess the expense category, then copy the Excel-ready output.
+        Everything runs in the browser and nothing is stored after refresh.
+      </p>
+    </section>
+
+    <section class="panel panel-form">
+      <div class="panel-heading">
+        <h2>Report Setup</h2>
+        <p>These details only affect the generated output text.</p>
+      </div>
+      <label>
+        Import Existing Template
+        <input id="template-upload" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+      </label>
+      <p id="template-feedback" class="feedback" aria-live="polite"></p>
+      <div class="grid two-up">
+        <label>
+          Report Month
+          <select id="report-month">
+            <option value="1">January</option>
+            <option value="2">February</option>
+            <option value="3" selected>March</option>
+            <option value="4">April</option>
+            <option value="5">May</option>
+            <option value="6">June</option>
+            <option value="7">July</option>
+            <option value="8">August</option>
+            <option value="9">September</option>
+            <option value="10">October</option>
+            <option value="11">November</option>
+            <option value="12">December</option>
+          </select>
+        </label>
+        <label>
+          Report Year
+          <input id="report-year" type="number" min="2000" max="2100" value="2026">
+        </label>
+        <label>
+          Name
+          <input id="employee-name" type="text" placeholder="Optional">
+        </label>
+        <label>
+          ID No.
+          <input id="employee-id" type="text" placeholder="Optional">
+        </label>
+        <label>
+          Report Title
+          <input id="report-title" type="text" readonly>
+        </label>
+        <label>
+          Sort Order
+          <select id="sort-order">
+            <option value="asc" selected>Oldest to newest</option>
+            <option value="desc">Newest to oldest</option>
+          </select>
+        </label>
+      </div>
+    </section>
+
+    <section class="panel panel-form">
+      <div class="panel-heading">
+        <h2>Add One Receipt</h2>
+        <p>Use auto category or override it before adding the entry.</p>
+      </div>
+      <form id="receipt-form" class="grid form-grid">
+        <label>
+          Day
+          <input id="receipt-day" name="day" type="number" min="1" max="31" placeholder="1-31" required>
+        </label>
+        <label>
+          Description
+          <input id="receipt-description" name="description" type="text" placeholder="Optional: Example Jollibee lunch">
+        </label>
+        <label>
+          Amount
+          <input id="receipt-amount" name="amount" type="number" min="0" step="0.01" placeholder="0.00" required>
+        </label>
+        <label>
+          Category
+          <select id="receipt-category" name="category">
+            <option value="auto" selected>Auto detect</option>
+          </select>
+        </label>
+        <label class="span-all">
+          Notes
+          <input id="receipt-notes" name="notes" type="text" placeholder="Optional">
+        </label>
+        <div class="actions span-all">
+          <button type="submit" class="primary">Add Receipt</button>
+          <button type="button" id="clear-all" class="ghost">Clear All</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="panel panel-form">
+      <div class="panel-heading">
+        <h2>Bulk Paste</h2>
+        <p>Paste one receipt per line using <code>day, description, amount</code> or <code>day, amount</code>.</p>
+      </div>
+      <label>
+        Receipt Lines
+        <textarea id="bulk-input" rows="6" placeholder="1, Jollibee lunch, 160&#10;2, 240"></textarea>
+      </label>
+      <div class="actions">
+        <button id="import-bulk" class="secondary">Import Lines</button>
+      </div>
+      <p id="bulk-feedback" class="feedback" aria-live="polite"></p>
+    </section>
+
+    <section class="panel">
+      <div class="panel-heading">
+        <h2>Receipts</h2>
+        <p>Entries are sorted automatically before export.</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+          <tr>
+            <th>Date</th>
+            <th>Description</th>
+            <th>Category</th>
+            <th>Amount</th>
+            <th></th>
+          </tr>
+          </thead>
+          <tbody id="receipt-rows">
+          <tr class="empty-row">
+            <td colspan="5">No receipts added yet.</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-heading">
+        <h2>Summary</h2>
+        <p>Category totals from the current in-memory list.</p>
+      </div>
+      <div id="summary-cards" class="summary-grid"></div>
+      <div class="grand-total">
+        <span>Grand Total</span>
+        <strong id="grand-total">0.00</strong>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-heading">
+        <h2>Copy-Paste Output</h2>
+        <p>The first box is a full report. The second box contains only Excel-ready tab-separated rows.</p>
+      </div>
+      <div class="actions">
+        <button id="copy-report" class="primary">Copy Full Report</button>
+        <button id="copy-rows" class="secondary">Copy Excel Rows</button>
+        <button id="download-rows" class="ghost">Download TSV</button>
+      </div>
+      <label>
+        Full Report
+        <textarea id="report-output" rows="14" readonly></textarea>
+      </label>
+      <label>
+        Excel Rows
+        <textarea id="rows-output" rows="12" readonly></textarea>
+      </label>
+      <label>
+        Grand Total Line
+        <textarea id="grand-total-output" rows="2" readonly></textarea>
+      </label>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
